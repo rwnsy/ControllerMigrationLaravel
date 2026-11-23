@@ -134,3 +134,17 @@ Dikerjakan 2026-11-23. Hasil: `php artisan test` → **56 lulus** (28 BukuTest +
 | T-17 | `webpack@5.89.0` dan `resolve-url-loader@^5.0.0` dikunci di `devDependencies`, kompilasi dijalankan dengan Node 18 Laragon. | `webpack@5.113.0` terbaru menghapus `webpack/lib/SizeFormatHelpers` yang masih di-require oleh `laravel-mix@6.0.49`. |
 | T-18 | `Route::resource('users', UserController::class)->except(['show'])`. | Method `show` tidak digunakan di laporan P10. |
 | T-19 | Seluruh halaman buku (index, create, edit, search) beralih ke `layouts.app` berbasis Bootstrap 5.1.3; `layouts/plain.blade.php` dihapus. | Sesuai P9 §3.2.1 dan §3.2.3. |
+
+---
+
+## 8. Status dan keputusan Tahap 3 (F5: Upload Sampul, Kategori, Card/Tabel, Dashboard)
+
+Dikerjakan 2026-11-23. Hasil: `php artisan test` → **66 lulus** (termasuk 10 tes di `SampulKategoriTest` dengan `Storage::fake('public')`), ditambah uji HTTP multipart nyata (upload PNG, akses `/storage/sampul-buku/...` HTTP 200 melalui symlink `public/storage`, ganti sampul menghapus file lama, dan hapus buku menghapus file sampul).
+
+| Keputusan | Isi | Alasan |
+|---|---|---|
+| D-03 | Filter kategori di `/buku` tidak ditambahkan pada tahap ini; kategori dipilih pada form create/edit dan ditampilkan sebagai badge pada Card, Tabel, dan Dashboard (filter kategori akan ada di `/list-buku` pada Tahap 4 sesuai P12). | Mengikuti bukti laporan P11 & P12 tanpa menambah fitur tanpa dasar. |
+| D-04 | Statistik buku (Total Buku, Total Harga, Harga Tertinggi, Harga Terendah) tetap ditampilkan di halaman `/buku`, sedangkan Dashboard (`/home`) menampilkan Koleksi Buku terbaru (`Buku::latest()->get()`) dalam Bootstrap Card. | Sesuai laporan P6, P8, dan P11 §3.2.3. |
+| G-04 | Pesan validasi Bahasa Indonesia ditambahkan untuk `kategori.in`, `sampul.image`, `sampul.mimes`, dan `sampul.max` di `BukuController::pesanValidasi()`. | Konsisten dengan pesan validasi Bahasa Indonesia P8 dan Gambar 3.3 P11. |
+| G-05 | Perpindahan tampilan Card dan Tabel di `resources/views/buku/index.blade.php` diimplementasikan menggunakan Bootstrap 5 `nav-tabs` (`#tab-card` dan `#tab-table`). | Sesuai narasi P11 §3.2.2 ("Perpindahan tampilan dilakukan menggunakan tab navigasi Bootstrap"). |
+| T-20 | Pengecekan keberadaan sampul di view menggunakan `Storage::disk('public')->exists(->sampul) || file_exists(public_path('storage/' . ->sampul))`. | Memastikan gambar tampil baik saat diuji dengan `Storage::fake('public')` maupun saat diakses melalui symlink `public/storage` di browser. |

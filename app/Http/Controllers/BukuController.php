@@ -4,11 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Buku;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class BukuController extends Controller
 {
     /**
-     * Daftar buku: filter penulis, pencarian judul, statistik, pagination (P6 + P8).
+     * Daftar buku: filter penulis, pencarian judul, statistik, pagination (P6 + P8 + P11).
      */
     public function index(Request $request)
     {
@@ -62,16 +63,27 @@ class BukuController extends Controller
 
     public function store(Request $request)
     {
-        $this->validate($request, $this->aturanValidasi(), $this->pesanValidasi());
+        $this->validate(
+            $request,
+            $this->aturanValidasi(),
+            $this->pesanValidasi()
+        );
 
         $buku = new Buku();
         $buku->judul = $request->judul;
         $buku->penulis = $request->penulis;
+        $buku->kategori = $request->kategori ?? 'Fiksi';
         $buku->harga = $request->harga;
         $buku->tgl_terbit = $request->tgl_terbit;
+
+        if ($request->hasFile('sampul')) {
+            $buku->sampul = $request->file('sampul')
+                ->store('sampul-buku', 'public');
+        }
+
         $buku->save();
 
-        return redirect()->route('buku.index')
+        return redirect('/buku')
             ->with('success', 'Data buku berhasil ditambahkan.');
     }
 
@@ -86,24 +98,44 @@ class BukuController extends Controller
     {
         $buku = Buku::findOrFail($id);
 
-        $this->validate($request, $this->aturanValidasi(), $this->pesanValidasi());
+        $this->validate(
+            $request,
+            $this->aturanValidasi(),
+            $this->pesanValidasi()
+        );
 
         $buku->judul = $request->judul;
         $buku->penulis = $request->penulis;
+        $buku->kategori = $request->kategori ?? $buku->kategori ?? 'Fiksi';
         $buku->harga = $request->harga;
         $buku->tgl_terbit = $request->tgl_terbit;
+
+        if ($request->hasFile('sampul')) {
+            if ($buku->sampul && Storage::disk('public')->exists($buku->sampul)) {
+                Storage::disk('public')->delete($buku->sampul);
+            }
+
+            $buku->sampul = $request->file('sampul')
+                ->store('sampul-buku', 'public');
+        }
+
         $buku->save();
 
-        return redirect()->route('buku.index')
+        return redirect('/buku')
             ->with('success', 'Data buku berhasil diperbarui.');
     }
 
     public function destroy($id)
     {
         $buku = Buku::findOrFail($id);
+
+        if ($buku->sampul && Storage::disk('public')->exists($buku->sampul)) {
+            Storage::disk('public')->delete($buku->sampul);
+        }
+
         $buku->delete();
 
-        return redirect()->route('buku.index')
+        return redirect('/buku')
             ->with('success', 'Data buku berhasil dihapus.');
     }
 
@@ -139,8 +171,10 @@ class BukuController extends Controller
         return [
             'judul' => 'required|string|max:255',
             'penulis' => 'required|string|max:255',
+            'kategori' => 'nullable|in:Fiksi,Nonfiksi',
             'harga' => 'required|numeric|min:0',
             'tgl_terbit' => 'required|date',
+            'sampul' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ];
     }
 
@@ -155,12 +189,18 @@ class BukuController extends Controller
             'penulis.string' => 'Nama penulis harus berupa teks.',
             'penulis.max' => 'Nama penulis maksimal 255 karakter.',
 
+            'kategori.in' => 'Kategori buku harus Fiksi atau Nonfiksi.',
+
             'harga.required' => 'Harga buku wajib diisi.',
             'harga.numeric' => 'Harga buku harus berupa angka.',
             'harga.min' => 'Harga buku tidak boleh kurang dari nol.',
 
             'tgl_terbit.required' => 'Tanggal terbit wajib diisi.',
             'tgl_terbit.date' => 'Tanggal terbit harus berupa tanggal yang valid.',
+
+            'sampul.image' => 'Foto sampul harus berupa berkas gambar.',
+            'sampul.mimes' => 'Format foto sampul harus JPG, JPEG, PNG, atau WEBP.',
+            'sampul.max' => 'Ukuran foto sampul maksimal 2 MB.',
         ];
     }
 }

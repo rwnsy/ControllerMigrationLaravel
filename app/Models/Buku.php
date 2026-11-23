@@ -14,8 +14,10 @@ class Buku extends Model
     protected $fillable = [
         'judul',
         'penulis',
+        'kategori',
         'harga',
         'tgl_terbit',
+        'sampul',
     ];
 
     protected $casts = [

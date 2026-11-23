@@ -17,8 +17,10 @@ class BukuFactory extends Factory
                 'Andrea Hirata', 'Dewi Lestari', 'Tere Liye',
                 'Pramoedya Ananta Toer', 'Habiburrahman El Shirazy',
             ]),
+            'kategori' => $this->faker->randomElement(['Fiksi', 'Nonfiksi']),
             'harga' => $this->faker->numberBetween(10000, 100000),
             'tgl_terbit' => $this->faker->date(),
+            'sampul' => null,
         ];
     }
 }
