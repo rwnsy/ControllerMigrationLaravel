@@ -1,0 +1,166 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Buku;
+use Illuminate\Http\Request;
+
+class BukuController extends Controller
+{
+    /**
+     * Daftar buku: filter penulis, pencarian judul, statistik, pagination (P6 + P8).
+     */
+    public function index(Request $request)
+    {
+        $nama_penulis = $request->query('penulis');
+        $kata_kunci = $request->query('cari');
+
+        $query = Buku::query();
+
+        if ($nama_penulis) {
+            $query->where('penulis', $nama_penulis);
+        }
+
+        if ($kata_kunci) {
+            $query->where('judul', 'like', '%' . $kata_kunci . '%');
+        }
+
+        $batas = 5;
+        $data_buku = $query
+            ->orderBy('id', 'desc')
+            ->paginate($batas)
+            ->withQueryString();
+
+        $daftar_penulis = Buku::select('penulis')
+            ->distinct()
+            ->orderBy('penulis')
+            ->pluck('penulis');
+
+        $jumlah_buku = Buku::count();
+        $no = $batas * ($data_buku->currentPage() - 1);
+        $total_harga = (int) Buku::sum('harga');
+        $harga_tertinggi = (int) Buku::max('harga');
+        $harga_terendah = (int) Buku::min('harga');
+
+        return view('buku.index', compact(
+            'data_buku',
+            'daftar_penulis',
+            'nama_penulis',
+            'kata_kunci',
+            'jumlah_buku',
+            'no',
+            'total_harga',
+            'harga_tertinggi',
+            'harga_terendah'
+        ));
+    }
+
+    public function create()
+    {
+        return view('buku.create');
+    }
+
+    public function store(Request $request)
+    {
+        $this->validate($request, $this->aturanValidasi(), $this->pesanValidasi());
+
+        $buku = new Buku();
+        $buku->judul = $request->judul;
+        $buku->penulis = $request->penulis;
+        $buku->harga = $request->harga;
+        $buku->tgl_terbit = $request->tgl_terbit;
+        $buku->save();
+
+        return redirect()->route('buku.index')
+            ->with('success', 'Data buku berhasil ditambahkan.');
+    }
+
+    public function edit($id)
+    {
+        $buku = Buku::findOrFail($id);
+
+        return view('buku.edit', compact('buku'));
+    }
+
+    public function update(Request $request, $id)
+    {
+        $buku = Buku::findOrFail($id);
+
+        $this->validate($request, $this->aturanValidasi(), $this->pesanValidasi());
+
+        $buku->judul = $request->judul;
+        $buku->penulis = $request->penulis;
+        $buku->harga = $request->harga;
+        $buku->tgl_terbit = $request->tgl_terbit;
+        $buku->save();
+
+        return redirect()->route('buku.index')
+            ->with('success', 'Data buku berhasil diperbarui.');
+    }
+
+    public function destroy($id)
+    {
+        $buku = Buku::findOrFail($id);
+        $buku->delete();
+
+        return redirect()->route('buku.index')
+            ->with('success', 'Data buku berhasil dihapus.');
+    }
+
+    /**
+     * Pencarian judul ATAU penulis (P8 Listing 3.18).
+     */
+    public function search(Request $request)
+    {
+        $kata_kunci = $request->query('cari');
+
+        $query = Buku::query();
+
+        if ($kata_kunci !== null && $kata_kunci !== '') {
+            $query->where(function ($subQuery) use ($kata_kunci) {
+                $subQuery->where('judul', 'like', '%' . $kata_kunci . '%')
+                    ->orWhere('penulis', 'like', '%' . $kata_kunci . '%');
+            });
+        }
+
+        $batas = 5;
+        $data_buku = $query
+            ->orderBy('id', 'desc')
+            ->paginate($batas);
+
+        $data_buku->appends($request->query());
+        $no = $batas * ($data_buku->currentPage() - 1);
+
+        return view('buku.search', compact('data_buku', 'kata_kunci', 'no'));
+    }
+
+    private function aturanValidasi()
+    {
+        return [
+            'judul' => 'required|string|max:255',
+            'penulis' => 'required|string|max:255',
+            'harga' => 'required|numeric|min:0',
+            'tgl_terbit' => 'required|date',
+        ];
+    }
+
+    private function pesanValidasi()
+    {
+        return [
+            'judul.required' => 'Judul buku wajib diisi.',
+            'judul.string' => 'Judul buku harus berupa teks.',
+            'judul.max' => 'Judul buku maksimal 255 karakter.',
+
+            'penulis.required' => 'Nama penulis wajib diisi.',
+            'penulis.string' => 'Nama penulis harus berupa teks.',
+            'penulis.max' => 'Nama penulis maksimal 255 karakter.',
+
+            'harga.required' => 'Harga buku wajib diisi.',
+            'harga.numeric' => 'Harga buku harus berupa angka.',
+            'harga.min' => 'Harga buku tidak boleh kurang dari nol.',
+
+            'tgl_terbit.required' => 'Tanggal terbit wajib diisi.',
+            'tgl_terbit.date' => 'Tanggal terbit harus berupa tanggal yang valid.',
+        ];
+    }
+}

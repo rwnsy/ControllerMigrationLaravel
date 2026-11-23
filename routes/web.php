@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PostController;
+use App\Http\Controllers\BukuController;
 
 
 /*
@@ -20,3 +21,7 @@ Route::get('/', function () {
 });
 
 Route::get('/posts', [PostController::class, 'index']);
+
+// /buku/search harus didaftarkan sebelum resource agar tidak tertangkap route resource.
+Route::get('/buku/search', [BukuController::class, 'search'])->name('buku.search');
+Route::resource('buku', BukuController::class)->except(['show']);
