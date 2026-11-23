@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Buku;
+use App\Models\User;
 use Database\Seeders\BukuSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -10,6 +11,13 @@ use Tests\TestCase;
 class BukuTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Seluruh fitur buku memerlukan login (P10); user biasa boleh mengelola buku.
+        $this->actingAs(User::factory()->create(['level' => 'user']));
+    }
 
     private function dataValid(array $override = []): array
     {

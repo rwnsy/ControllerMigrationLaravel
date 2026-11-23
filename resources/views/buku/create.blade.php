@@ -1,11 +1,13 @@
-@extends('layouts.plain')
+@extends('layouts.app')
 
 @section('title', 'Tambah Buku')
-@section('heading', 'Tambah Buku')
 
 @section('content')
+    <h3 class="fw-bold mb-3">Tambah Buku</h3>
+    <div class="card shadow-sm"><div class="card-body">
     <form method="POST" action="{{ route('buku.store') }}" novalidate>
         @csrf
         @include('buku._form')
     </form>
+    </div></div>
 @endsection

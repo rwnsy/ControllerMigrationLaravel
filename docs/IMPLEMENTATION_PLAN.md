@@ -119,3 +119,18 @@ Dikerjakan 2026-11-23. Hasil: `php artisan test` → **28 lulus**, ditambah peme
 | T-16 | `BukuFactory` ditambahkan (untuk tes). | Tidak ada di laporan; hanya pendukung tes. |
 
 Belum dikerjakan: Bootstrap/auth (F3), level/users (F4), sampul/kategori (F5), gallery/SEO (F6). Tampilan **belum diperiksa di browser** (hanya HTML via HTTP).
+
+---
+
+## 7. Status dan keputusan Tahap 2 (F3 + F4: Authentication, Level, Middleware Admin)
+
+Dikerjakan 2026-11-23. Hasil: `php artisan test` → **56 lulus** (28 BukuTest + 11 AuthTest + 16 AksesTest + 1 ExampleTest), ditambah pemeriksaan HTTP nyata (CSRF aktif) untuk skenario Guest, User biasa (403), dan Admin (200).
+
+| Keputusan | Isi | Alasan |
+|---|---|---|
+| D-02 | Route `/buku` dan `/buku/search` dibungkus middleware `auth` (semua user login); `/users` dibungkus `auth` + `admin`. | Sesuai kode P10 §3.2.3 dan matriks uji P10 Tabel 3.1. |
+| D-05 | `UserSeeder` membuat `admin@example.test` (level `admin`) dan `user@example.test` (level `user`), password default `password` (dapat diubah lewat `SEED_ADMIN_PASSWORD` / `SEED_USER_PASSWORD` di `.env`). | Registrasi publik dinonaktifkan (`register => false`), sehingga akun pertama harus berasal dari seeder. |
+| D-10 | `laravel/ui:^3.4` dipasang di `require` utama (bukan `--dev`). | `Auth::routes()` dan trait `AuthenticatesUsers` dipakai di runtime utama. |
+| T-17 | `webpack@5.89.0` dan `resolve-url-loader@^5.0.0` dikunci di `devDependencies`, kompilasi dijalankan dengan Node 18 Laragon. | `webpack@5.113.0` terbaru menghapus `webpack/lib/SizeFormatHelpers` yang masih di-require oleh `laravel-mix@6.0.49`. |
+| T-18 | `Route::resource('users', UserController::class)->except(['show'])`. | Method `show` tidak digunakan di laporan P10. |
+| T-19 | Seluruh halaman buku (index, create, edit, search) beralih ke `layouts.app` berbasis Bootstrap 5.1.3; `layouts/plain.blade.php` dihapus. | Sesuai P9 §3.2.1 dan §3.2.3. |
