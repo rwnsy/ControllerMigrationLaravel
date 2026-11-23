@@ -161,3 +161,15 @@ Dikerjakan 2026-11-23. Hasil: `php artisan test` → **77 lulus** (termasuk 11 t
 | D-11 | `BukuController::destroy()` menghapus file fisik foto galeri (`posts_image/...`) milik buku tersebut sebelum `->delete()` memicu `onDelete('cascade')`. | Sesuai catatan P12 §3.1.1 ("Penghapusan file fisik pada Storage tetap perlu ditangani melalui kode aplikasi"). |
 | G-09 | `Route::resource('gallery', GalleryController::class)->except(['index', 'show'])` di dalam grup middleware `admin`, sedangkan `GET /gallery` (`gallery.index`) berada di grup `auth`. | Semua user login dapat melihat Gallery, sedangkan tambah/edit/hapus foto hanya untuk admin (P12 Kode 3.9). |
 | G-13 | Lightbox2 v2.11.4 dipasang di `public/dist/` (`css/lightbox.min.css`, `js/lightbox-plus-jquery.min.js`, `images/{close.png,loading.gif,next.png,prev.png}`) dan dimuat di `layouts/app.blade.php`. | Sesuai P12 §3.1.6 Kode 3.14 & 3.15. |
+
+---
+
+## 10. Status dan keputusan Tahap 5 (F6 Bagian 2 & F7: SEO `buku_seo`, List Buku, Detail Buku, Lightbox Detail)
+
+Dikerjakan 2026-11-23. Hasil: `php artisan test` → **85 lulus** (termasuk 8 tes di `SeoDetailBukuTest`), ditambah uji HTTP nyata untuk slug duplikat (`uji-seo-kembar` & `uji-seo-kembar-1`), halaman `/list-buku`, isolasi foto galeri milik buku terpilih pada `/detail-buku/{title}` dengan `data-lightbox="galeri-buku"`, serta respons **404 Not Found** untuk slug yang tidak ditemukan.
+
+| Keputusan | Isi | Alasan |
+|---|---|---|
+| Backfill `buku_seo` | Migration `2026_11_23_000007_add_buku_seo_to_books_table.php` menambahkan kolom `buku_seo` (`nullable()->after('judul')`) lalu langsung mengisi slug unik untuk seluruh record `books` lama yang belum memiliki `buku_seo`; `BukuSeeder` juga mengisi `buku_seo` unik saat seeding. | Sesuai P12 §3.2.1 ("Data buku lama juga perlu diisi slug agar dapat diakses melalui halaman detail. Pengisian dilakukan setelah kolom tersedia dengan memastikan setiap slug tidak digunakan oleh buku lain"). |
+| `generateUniqueSlug` | `BukuController::generateUniqueSlug(,  = null)` menggunakan `Str::slug()` (fallback `'buku'` bila kosong) dan menambahkan sufiks `-1`, `-2`, dst. bila slug sudah digunakan buku lain; dipanggil pada `store()` dan `update()`. | Sesuai P12 Kode 3.20 & 3.21. |
+| D-07 | Route `GET /list-buku` (`buku.list` → `BukuController@listBuku`) dan `GET /detail-buku/{title}` (`galeri.buku` → `BukuController@galbuku`) dapat diakses oleh publik maupun pengguna yang sudah login, dan menu `List Buku` ditambahkan pada navbar `layouts/app.blade.php`. | Halaman katalog & detail berbasis SEO slug dirancang untuk menampilkan koleksi buku beserta galeri fotonya (P12 §3.2.3–3.2.5). |

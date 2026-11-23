@@ -30,6 +30,11 @@
                 <div class="collapse navbar-collapse" id="navbarSupportedContent">
                     <!-- Left Side Of Navbar -->
                     <ul class="navbar-nav me-auto">
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->is('list-buku*') || request()->is('detail-buku*') ? 'active' : '' }}" href="{{ route('buku.list') }}">
+                                List Buku
+                            </a>
+                        </li>
                         @auth
                             <li class="nav-item">
                                 <a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">

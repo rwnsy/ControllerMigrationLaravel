@@ -20,13 +20,17 @@ Route::get('/', function () {
 
 Route::get('/posts', [PostController::class, 'index']);
 
+// Halaman List Buku dan Detail Buku berbasis slug SEO (P12 §3.2.3 & Kode 3.26, keputusan D-07).
+Route::get('/list-buku', [BukuController::class, 'listBuku'])->name('buku.list');
+Route::get('/detail-buku/{title}', [BukuController::class, 'galbuku'])->name('galeri.buku');
+
 // Registrasi dan reset password dinonaktifkan (P9 Listing 3.10).
 Auth::routes([
     'register' => false,
     'reset' => false,
 ]);
 
-// Seluruh fitur aplikasi memerlukan login (P10 & P12).
+// Seluruh fitur pengelolaan memerlukan login (P10 & P12).
 Route::middleware(['auth'])->group(function () {
 
     Route::get('/home', [HomeController::class, 'index'])->name('home');

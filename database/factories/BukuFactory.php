@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Models\Buku;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
 
 class BukuFactory extends Factory
 {
@@ -11,8 +12,11 @@ class BukuFactory extends Factory
 
     public function definition()
     {
+        $judul = $this->faker->sentence(3);
+
         return [
-            'judul' => $this->faker->sentence(3),
+            'judul' => $judul,
+            'buku_seo' => Str::slug($judul) . '-' . $this->faker->unique()->numberBetween(1, 999999),
             'penulis' => $this->faker->randomElement([
                 'Andrea Hirata', 'Dewi Lestari', 'Tere Liye',
                 'Pramoedya Ananta Toer', 'Habiburrahman El Shirazy',
