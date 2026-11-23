@@ -30,11 +30,6 @@
                 <div class="collapse navbar-collapse" id="navbarSupportedContent">
                     <!-- Left Side Of Navbar -->
                     <ul class="navbar-nav me-auto">
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->is('list-buku*') || request()->is('detail-buku*') ? 'active' : '' }}" href="{{ route('buku.list') }}">
-                                List Buku
-                            </a>
-                        </li>
                         @auth
                             <li class="nav-item">
                                 <a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">
@@ -42,13 +37,25 @@
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link {{ request()->is('buku*') ? 'active' : '' }}" href="{{ route('buku.index') }}">
-                                    Buku
+                                <a class="nav-link {{ request()->is('buku') || request()->is('buku/search*') || request()->is('buku/*/edit') ? 'active' : '' }}" href="{{ route('buku.index') }}">
+                                    Daftar Buku
                                 </a>
                             </li>
+                        @endauth
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->is('list-buku*') || request()->is('detail-buku*') ? 'active' : '' }}" href="{{ route('buku.list') }}">
+                                Katalog
+                            </a>
+                        </li>
+                        @auth
                             <li class="nav-item">
                                 <a class="nav-link {{ request()->is('gallery*') ? 'active' : '' }}" href="{{ route('gallery.index') }}">
                                     Gallery
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('buku.create') ? 'active' : '' }}" href="{{ route('buku.create') }}">
+                                    Tambah Buku
                                 </a>
                             </li>
                             @if (auth()->user()->level === 'admin')

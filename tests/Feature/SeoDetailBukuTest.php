@@ -160,4 +160,27 @@ class SeoDetailBukuTest extends TestCase
 
         $this->get('/detail-buku/slug-tidak-pernah-ada')->assertNotFound();
     }
+
+    public function test_buku_create_langsung_tanpa_buku_seo_otomatis_mendapat_slug_dan_post_tanpa_gambar_diabaikan_di_detail()
+    {
+        $buku = Buku::create([
+            'judul' => 'Dibuat Lewat Eloquent Create',
+            'penulis' => 'Penulis',
+            'kategori' => 'Fiksi',
+            'harga' => 45000,
+            'tgl_terbit' => '2026-01-01',
+        ]);
+
+        $this->assertSame('dibuat-lewat-eloquent-create', $buku->buku_seo);
+
+        Post::create(['buku_id' => $buku->id, 'title' => 'Foto Valid', 'picture' => 'posts_image/valid.jpg']);
+        Post::create(['buku_id' => $buku->id, 'title' => 'Foto Kosong Tanpa File', 'picture' => null]);
+
+        $this->get('/list-buku')->assertOk()
+            ->assertSee(route('galeri.buku', 'dibuat-lewat-eloquent-create'), false);
+
+        $this->get('/detail-buku/dibuat-lewat-eloquent-create')->assertOk()
+            ->assertSee('Foto Valid')
+            ->assertDontSee('Foto Kosong Tanpa File');
+    }
 }

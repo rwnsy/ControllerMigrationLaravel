@@ -210,7 +210,11 @@ class BukuController extends Controller
      */
     public function galbuku($title)
     {
-        $buku = Buku::with('photos')
+        $buku = Buku::with(['photos' => function ($query) {
+            $query->whereNotNull('picture')
+                ->where('picture', '!=', '')
+                ->orderBy('id', 'desc');
+        }])
             ->where('buku_seo', $title)
             ->firstOrFail();
 
