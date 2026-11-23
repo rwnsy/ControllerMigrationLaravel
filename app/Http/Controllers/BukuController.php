@@ -127,10 +127,17 @@ class BukuController extends Controller
 
     public function destroy($id)
     {
-        $buku = Buku::findOrFail($id);
+        $buku = Buku::with('photos')->findOrFail($id);
 
         if ($buku->sampul && Storage::disk('public')->exists($buku->sampul)) {
             Storage::disk('public')->delete($buku->sampul);
+        }
+
+        // Hapus berkas fisik foto galeri terkait sebelum cascade DB menghapus record (D-11 / P12 §3.1.1).
+        foreach ($buku->photos as $photo) {
+            if ($photo->picture && Storage::disk('public')->exists($photo->picture)) {
+                Storage::disk('public')->delete($photo->picture);
+            }
         }
 
         $buku->delete();

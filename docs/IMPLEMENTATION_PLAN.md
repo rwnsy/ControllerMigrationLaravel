@@ -148,3 +148,16 @@ Dikerjakan 2026-11-23. Hasil: `php artisan test` → **66 lulus** (termasuk 10 t
 | G-04 | Pesan validasi Bahasa Indonesia ditambahkan untuk `kategori.in`, `sampul.image`, `sampul.mimes`, dan `sampul.max` di `BukuController::pesanValidasi()`. | Konsisten dengan pesan validasi Bahasa Indonesia P8 dan Gambar 3.3 P11. |
 | G-05 | Perpindahan tampilan Card dan Tabel di `resources/views/buku/index.blade.php` diimplementasikan menggunakan Bootstrap 5 `nav-tabs` (`#tab-card` dan `#tab-table`). | Sesuai narasi P11 §3.2.2 ("Perpindahan tampilan dilakukan menggunakan tab navigasi Bootstrap"). |
 | T-20 | Pengecekan keberadaan sampul di view menggunakan `Storage::disk('public')->exists(->sampul) || file_exists(public_path('storage/' . ->sampul))`. | Memastikan gambar tampil baik saat diuji dengan `Storage::fake('public')` maupun saat diakses melalui symlink `public/storage` di browser. |
+
+---
+
+## 9. Status dan keputusan Tahap 4 (F6 Bagian 1: Gallery, Relasi Buku-Post, Lightbox2)
+
+Dikerjakan 2026-11-23. Hasil: `php artisan test` → **77 lulus** (termasuk 11 tes di `GalleryTest`), ditambah uji HTTP multipart nyata untuk aset Lightbox2 (HTTP 200), pembatasan akses user biasa (`GET /gallery` 200, `GET /gallery/create` 403), serta upload/edit/delete foto galeri oleh admin.
+
+| Keputusan | Isi | Alasan |
+|---|---|---|
+| D-01 | Migration `2026_09_14_014147_post_migration.php` (P5) tetap dipertahankan; ditambahkan migration `2026_11_23_000005_alter_posts_table_for_gallery.php` (menghapus `content`, menambahkan `description` dan `picture`) serta `2026_11_23_000006_add_buku_id_to_posts_table.php` (`foreignId('buku_id')->nullable()->after('id')->constrained('books')->onDelete('cascade')`). | Riwayat migration P5 tidak rusak dan skema akhir sama persis dengan P12 Kode 3.2 & 3.3. |
+| D-11 | `BukuController::destroy()` menghapus file fisik foto galeri (`posts_image/...`) milik buku tersebut sebelum `->delete()` memicu `onDelete('cascade')`. | Sesuai catatan P12 §3.1.1 ("Penghapusan file fisik pada Storage tetap perlu ditangani melalui kode aplikasi"). |
+| G-09 | `Route::resource('gallery', GalleryController::class)->except(['index', 'show'])` di dalam grup middleware `admin`, sedangkan `GET /gallery` (`gallery.index`) berada di grup `auth`. | Semua user login dapat melihat Gallery, sedangkan tambah/edit/hapus foto hanya untuk admin (P12 Kode 3.9). |
+| G-13 | Lightbox2 v2.11.4 dipasang di `public/dist/` (`css/lightbox.min.css`, `js/lightbox-plus-jquery.min.js`, `images/{close.png,loading.gif,next.png,prev.png}`) dan dimuat di `layouts/app.blade.php`. | Sesuai P12 §3.1.6 Kode 3.14 & 3.15. |

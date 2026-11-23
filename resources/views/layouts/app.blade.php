@@ -14,6 +14,7 @@
 
     <!-- Styles -->
     <link href="{{ asset('css/app.css') }}" rel="stylesheet">
+    <link href="{{ asset('dist/css/lightbox.min.css') }}" rel="stylesheet">
 </head>
 <body>
     <div id="app">
@@ -38,6 +39,11 @@
                             <li class="nav-item">
                                 <a class="nav-link {{ request()->is('buku*') ? 'active' : '' }}" href="{{ route('buku.index') }}">
                                     Buku
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->is('gallery*') ? 'active' : '' }}" href="{{ route('gallery.index') }}">
+                                    Gallery
                                 </a>
                             </li>
                             @if (auth()->user()->level === 'admin')
@@ -96,5 +102,7 @@
             </div>
         </main>
     </div>
+
+    <script src="{{ asset('dist/js/lightbox-plus-jquery.min.js') }}"></script>
 </body>
 </html>

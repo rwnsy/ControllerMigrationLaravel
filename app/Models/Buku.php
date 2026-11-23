@@ -23,4 +23,9 @@ class Buku extends Model
     protected $casts = [
         'tgl_terbit' => 'date',
     ];
+
+    public function photos()
+    {
+        return $this->hasMany(Post::class, 'buku_id');
+    }
 }

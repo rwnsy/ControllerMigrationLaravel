@@ -6,6 +6,7 @@ use App\Http\Controllers\PostController;
 use App\Http\Controllers\BukuController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\GalleryController;
 
 /*
 |--------------------------------------------------------------------------
@@ -25,7 +26,7 @@ Auth::routes([
     'reset' => false,
 ]);
 
-// Seluruh fitur aplikasi memerlukan login (P10).
+// Seluruh fitur aplikasi memerlukan login (P10 & P12).
 Route::middleware(['auth'])->group(function () {
 
     Route::get('/home', [HomeController::class, 'index'])->name('home');
@@ -34,8 +35,12 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/buku/search', [BukuController::class, 'search'])->name('buku.search');
     Route::resource('buku', BukuController::class)->except(['show']);
 
-    // Manajemen pengguna hanya untuk admin.
+    // Halaman indeks Gallery dapat diakses seluruh user login (P12 Kode 3.9).
+    Route::get('/gallery', [GalleryController::class, 'index'])->name('gallery.index');
+
+    // Manajemen pengguna dan pengelolaan foto Gallery (create, store, edit, update, destroy) hanya untuk admin.
     Route::middleware(['admin'])->group(function () {
         Route::resource('users', UserController::class)->except(['show']);
+        Route::resource('gallery', GalleryController::class)->except(['index', 'show']);
     });
 });
