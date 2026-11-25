@@ -69,7 +69,7 @@
                     </ul>
 
                     <!-- Right Side Of Navbar -->
-                    <ul class="navbar-nav ms-auto">
+                    <ul class="navbar-nav ms-auto align-items-md-center">
                         @guest
                             @if (Route::has('login'))
                                 <li class="nav-item">
@@ -77,9 +77,51 @@
                                 </li>
                             @endif
                         @else
+                            @if (auth()->user()->level === 'admin')
+                                @php
+                                    $unreadNotifications = auth()->user()->unreadNotifications;
+                                    $unreadCount = $unreadNotifications->count();
+                                @endphp
+                                <li class="nav-item dropdown me-2">
+                                    <a id="notifDropdown" class="nav-link dropdown-toggle d-flex align-items-center gap-1" href="#" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                        <span>Notifikasi</span>
+                                        <span class="badge rounded-pill {{ $unreadCount > 0 ? 'bg-danger' : 'bg-secondary' }}" id="navbar-notif-badge">{{ $unreadCount }}</span>
+                                    </a>
+
+                                    <div class="dropdown-menu dropdown-menu-end p-2 shadow-sm" aria-labelledby="notifDropdown" style="min-width: 320px;">
+                                        <div class="d-flex justify-content-between align-items-center px-2 py-1 border-bottom mb-2">
+                                            <strong class="small">Notifikasi Belum Dibaca ({{ $unreadCount }})</strong>
+                                            @if ($unreadCount > 0)
+                                                <form action="{{ route('notifikasi.baca-semua') }}" method="POST" class="m-0">
+                                                    @csrf
+                                                    <button type="submit" class="btn btn-link btn-sm p-0 text-decoration-none">
+                                                        Tandai Semua Dibaca
+                                                    </button>
+                                                </form>
+                                            @endif
+                                        </div>
+
+                                        @forelse ($unreadNotifications->take(5) as $notification)
+                                            <div class="px-2 py-1 border-bottom small">
+                                                <div class="fw-semibold">{{ $notification->data['name'] ?? 'Pengguna Baru' }}</div>
+                                                <div class="text-muted">{{ $notification->data['email'] ?? '' }}</div>
+                                                <div class="text-secondary">{{ $notification->data['message'] ?? 'Mendaftar melalui Google.' }}</div>
+                                            </div>
+                                        @empty
+                                            <div class="px-2 py-2 text-center text-muted small">
+                                                Tidak ada notifikasi baru.
+                                            </div>
+                                        @endforelse
+                                    </div>
+                                </li>
+                            @endif
+
                             <li class="nav-item dropdown">
-                                <a id="navbarDropdown" class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                    {{ Auth::user()->name }} ({{ Auth::user()->level }})
+                                <a id="navbarDropdown" class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    @if (Auth::user()->avatar)
+                                        <img src="{{ Auth::user()->avatar }}" alt="Avatar" width="24" height="24" class="rounded-circle">
+                                    @endif
+                                    <span>{{ Auth::user()->name }} ({{ Auth::user()->level }})</span>
                                 </a>
 
                                 <div class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">

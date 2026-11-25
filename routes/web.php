@@ -5,8 +5,10 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\BukuController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\GalleryController;
+use App\Http\Controllers\GoogleController;
 
 /*
 |--------------------------------------------------------------------------
@@ -30,7 +32,14 @@ Auth::routes([
     'reset' => false,
 ]);
 
-// Seluruh fitur pengelolaan memerlukan login (P10 & P12).
+// Route Login SSO Google dengan middleware guest (BAB XIII).
+Route::middleware(['guest'])->group(function () {
+    Route::get('/auth/google', [GoogleController::class, 'redirect'])->name('google.redirect');
+    Route::get('/auth/google/redirect', [GoogleController::class, 'redirect'])->name('auth.google');
+    Route::get('/auth/google/callback', [GoogleController::class, 'callback'])->name('google.callback');
+});
+
+// Seluruh fitur pengelolaan memerlukan login (P10, P12, & BAB XIII).
 Route::middleware(['auth'])->group(function () {
 
     Route::get('/home', [HomeController::class, 'index'])->name('home');
@@ -42,9 +51,10 @@ Route::middleware(['auth'])->group(function () {
     // Halaman indeks Gallery dapat diakses seluruh user login (P12 Kode 3.9).
     Route::get('/gallery', [GalleryController::class, 'index'])->name('gallery.index');
 
-    // Manajemen pengguna dan pengelolaan foto Gallery (create, store, edit, update, destroy) hanya untuk admin.
+    // Manajemen pengguna, pengelolaan foto Gallery, dan penandaan notifikasi khusus admin.
     Route::middleware(['admin'])->group(function () {
         Route::resource('users', UserController::class)->except(['show']);
         Route::resource('gallery', GalleryController::class)->except(['index', 'show']);
+        Route::post('/notifikasi/baca-semua', [DashboardController::class, 'bacaSemua'])->name('notifikasi.baca-semua');
     });
 });

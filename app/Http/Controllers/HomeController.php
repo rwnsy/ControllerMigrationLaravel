@@ -18,7 +18,7 @@ class HomeController extends Controller
     }
 
     /**
-     * Menampilkan koleksi buku pada dashboard (P11 Kode 3.14).
+     * Menampilkan koleksi buku dan notifikasi admin pada dashboard (P11 & BAB XIII).
      *
      * @return \Illuminate\Contracts\Support\Renderable
      */
@@ -27,5 +27,24 @@ class HomeController extends Controller
         $bukus = Buku::latest()->get();
 
         return view('home', compact('bukus'));
+    }
+
+    /**
+     * Menandai seluruh notifikasi admin yang belum dibaca sebagai sudah dibaca (BAB XIII).
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function bacaSemua(Request $request)
+    {
+        $user = $request->user();
+        if ($user) {
+            $user->unreadNotifications->markAsRead();
+            $user->unsetRelation('unreadNotifications');
+            $user->unsetRelation('notifications');
+        }
+
+        return redirect()->back()
+            ->with('success', 'Semua notifikasi berhasil ditandai sudah dibaca.');
     }
 }

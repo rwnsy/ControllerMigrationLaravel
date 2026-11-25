@@ -19,6 +19,55 @@
         </div>
     </div>
 
+    {{-- Panel Notifikasi Pengguna Baru khusus Admin (BAB XIII Fitur 4 & 8) --}}
+    @if (auth()->user()->level === 'admin')
+        @php
+            $unreadNotifications = auth()->user()->unreadNotifications;
+            $allNotifications = auth()->user()->notifications()->take(10)->get();
+        @endphp
+        <div class="card shadow-sm mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>
+                    Notifikasi Pendaftaran Pengguna Baru
+                    <span class="badge {{ $unreadNotifications->count() > 0 ? 'bg-danger' : 'bg-secondary' }} ms-1">
+                        {{ $unreadNotifications->count() }} belum dibaca
+                    </span>
+                </span>
+                @if ($unreadNotifications->count() > 0)
+                    <form action="{{ route('notifikasi.baca-semua') }}" method="POST" class="m-0">
+                        @csrf
+                        <button type="submit" class="btn btn-sm btn-outline-primary">
+                            Tandai Semua Dibaca
+                        </button>
+                    </form>
+                @endif
+            </div>
+            <div class="card-body">
+                @forelse ($allNotifications as $notification)
+                    <div class="d-flex justify-content-between align-items-start border-bottom py-2 {{ is_null($notification->read_at) ? 'bg-light px-2 rounded' : '' }}">
+                        <div>
+                            <div class="fw-semibold">
+                                {{ $notification->data['name'] ?? 'Pengguna Baru' }}
+                                <span class="text-muted fw-normal">({{ $notification->data['email'] ?? '-' }})</span>
+                                @if (is_null($notification->read_at))
+                                    <span class="badge bg-warning text-dark ms-1">Baru</span>
+                                @endif
+                            </div>
+                            <div class="small text-secondary">
+                                {{ $notification->data['message'] ?? 'Terdapat pengguna baru yang mendaftar melalui Google.' }}
+                            </div>
+                        </div>
+                        <small class="text-muted">
+                            {{ $notification->data['registered_at'] ?? $notification->created_at->format('d-m-Y H:i') }}
+                        </small>
+                    </div>
+                @empty
+                    <p class="text-muted mb-0">Belum ada notifikasi pendaftaran pengguna baru.</p>
+                @endforelse
+            </div>
+        </div>
+    @endif
+
     {{-- Koleksi Buku pada Dashboard (P11 §3.2.3) --}}
     <h4 class="fw-bold mb-3">Koleksi Buku</h4>
     <div class="row g-3">
