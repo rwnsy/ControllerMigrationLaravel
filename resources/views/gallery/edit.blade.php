@@ -3,10 +3,13 @@
 @section('title', 'Edit Foto Galeri')
 
 @section('content')
-<h3 class="fw-bold mb-3">Edit Foto Galeri</h3>
+<div class="ed-form-container">
+    <div class="ed-page-header">
+        <h1 class="ed-page-title">Edit Foto Galeri</h1>
+        <p class="ed-page-subtitle">Perbarui keterangan atau ganti berkas gambar.</p>
+    </div>
 
-<div class="card shadow-sm">
-    <div class="card-body">
+    <div class="ed-panel p-4">
         @if ($errors->any())
             <div class="alert alert-danger">
                 <ul class="mb-0">
@@ -56,13 +59,13 @@
                 @enderror
             </div>
 
-            <div class="mb-3">
+            <div class="mb-4">
                 <label for="picture" class="form-label">File Gambar</label>
                 @if ($gallery->picture)
                     <div class="mb-2">
                         <img src="{{ asset('storage/' . $gallery->picture) }}"
                              alt="{{ $gallery->title }}"
-                             width="150" class="img-thumbnail rounded">
+                             width="150" class="rounded border">
                     </div>
                 @endif
                 <input type="file" name="picture" id="picture"
@@ -74,8 +77,10 @@
                 @enderror
             </div>
 
-            <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
-            <a href="{{ route('gallery.index') }}" class="btn btn-secondary">Batal</a>
+            <div class="d-flex gap-2 pt-2 border-top">
+                <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                <a href="{{ route('gallery.index') }}" class="btn btn-secondary">Batal</a>
+            </div>
         </form>
     </div>
 </div>

@@ -3,30 +3,35 @@
 namespace App\Http\Controllers;
 
 use App\Models\Buku;
+use App\Models\Post;
 use Illuminate\Http\Request;
 
 class HomeController extends Controller
 {
-    /**
-     * Create a new controller instance.
-     *
-     * @return void
-     */
     public function __construct()
     {
         $this->middleware('auth');
     }
 
     /**
-     * Menampilkan koleksi buku dan notifikasi admin pada dashboard (P11 & BAB XIII).
+     * Menampilkan ringkasan nyata dan koleksi buku pada dashboard (P11 & BAB XIII).
      *
      * @return \Illuminate\Contracts\Support\Renderable
      */
     public function index()
     {
-        $bukus = Buku::latest()->get();
+        $bukus = Buku::withCount(['photos' => function ($query) {
+            $query->whereNotNull('picture')->where('picture', '!=', '');
+        }])->latest()->get();
 
-        return view('home', compact('bukus'));
+        $ringkasan = [
+            'total_buku' => $bukus->count(),
+            'total_fiksi' => $bukus->where('kategori', 'Fiksi')->count(),
+            'total_nonfiksi' => $bukus->where('kategori', 'Nonfiksi')->count(),
+            'total_foto' => Post::whereNotNull('picture')->where('picture', '!=', '')->count(),
+        ];
+
+        return view('home', compact('bukus', 'ringkasan'));
     }
 
     /**

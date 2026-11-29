@@ -1,34 +1,31 @@
 <!doctype html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="id">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <!-- CSRF Token -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ config('app.name', 'Laravel') }} - @yield('title', 'Buku')</title>
+    <title>@yield('title', 'Katalog Buku') — Kolofon</title>
 
-    <!-- Scripts -->
     <script src="{{ asset('js/app.js') }}" defer></script>
-
-    <!-- Styles -->
     <link href="{{ asset('css/app.css') }}" rel="stylesheet">
     <link href="{{ asset('dist/css/lightbox.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('css/editorial.css') }}" rel="stylesheet">
 </head>
-<body>
-    <div id="app">
-        <nav class="navbar navbar-expand-md navbar-light bg-white shadow-sm">
+<body class="d-flex flex-column min-vh-100">
+    <div id="app" class="d-flex flex-column flex-grow-1">
+        <nav class="navbar navbar-expand-lg navbar-light ed-navbar">
             <div class="container">
-                <a class="navbar-brand" href="{{ url('/') }}">
-                    {{ config('app.name', 'Laravel') }}
+                <a class="navbar-brand ed-brand" href="{{ url('/') }}">
+                    <span>Kolofon</span>
+                    <span class="ed-brand-sub d-none d-sm-inline">Katalog Buku</span>
                 </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="{{ __('Toggle navigation') }}">
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
+                        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Buka navigasi">
                     <span class="navbar-toggler-icon"></span>
                 </button>
 
                 <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                    <!-- Left Side Of Navbar -->
                     <ul class="navbar-nav me-auto">
                         @auth
                             <li class="nav-item">
@@ -68,12 +65,11 @@
                         @endauth
                     </ul>
 
-                    <!-- Right Side Of Navbar -->
                     <ul class="navbar-nav ms-auto align-items-md-center">
                         @guest
                             @if (Route::has('login'))
                                 <li class="nav-item">
-                                    <a class="nav-link" href="{{ route('login') }}">Login</a>
+                                    <a class="nav-link {{ request()->routeIs('login') ? 'active' : '' }}" href="{{ route('login') }}">Login</a>
                                 </li>
                             @endif
                         @else
@@ -83,14 +79,15 @@
                                     $unreadCount = $unreadNotifications->count();
                                 @endphp
                                 <li class="nav-item dropdown me-2">
-                                    <a id="notifDropdown" class="nav-link dropdown-toggle d-flex align-items-center gap-1" href="#" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    <a id="notifDropdown" class="nav-link dropdown-toggle d-flex align-items-center gap-1" href="#"
+                                       role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                         <span>Notifikasi</span>
                                         <span class="badge rounded-pill {{ $unreadCount > 0 ? 'bg-danger' : 'bg-secondary' }}" id="navbar-notif-badge">{{ $unreadCount }}</span>
                                     </a>
 
-                                    <div class="dropdown-menu dropdown-menu-end p-2 shadow-sm" aria-labelledby="notifDropdown" style="min-width: 320px;">
+                                    <div class="dropdown-menu dropdown-menu-end p-2 ed-notif-menu" aria-labelledby="notifDropdown">
                                         <div class="d-flex justify-content-between align-items-center px-2 py-1 border-bottom mb-2">
-                                            <strong class="small">Notifikasi Belum Dibaca ({{ $unreadCount }})</strong>
+                                            <strong class="small">Notifikasi ({{ $unreadCount }})</strong>
                                             @if ($unreadCount > 0)
                                                 <form action="{{ route('notifikasi.baca-semua') }}" method="POST" class="m-0">
                                                     @csrf
@@ -105,11 +102,11 @@
                                             <div class="px-2 py-1 border-bottom small">
                                                 <div class="fw-semibold">{{ $notification->data['name'] ?? 'Pengguna Baru' }}</div>
                                                 <div class="text-muted">{{ $notification->data['email'] ?? '' }}</div>
-                                                <div class="text-secondary">{{ $notification->data['message'] ?? 'Mendaftar melalui Google.' }}</div>
+                                                <div class="text-secondary">{{ $notification->data['message'] ?? 'Akun baru melalui Google.' }}</div>
                                             </div>
                                         @empty
                                             <div class="px-2 py-2 text-center text-muted small">
-                                                Tidak ada notifikasi baru.
+                                                Belum ada notifikasi baru.
                                             </div>
                                         @endforelse
                                     </div>
@@ -117,17 +114,17 @@
                             @endif
 
                             <li class="nav-item dropdown">
-                                <a id="navbarDropdown" class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <a id="navbarDropdown" class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#"
+                                   role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     @if (Auth::user()->avatar)
-                                        <img src="{{ Auth::user()->avatar }}" alt="Avatar" width="24" height="24" class="rounded-circle">
+                                        <img src="{{ Auth::user()->avatar }}" alt="" width="22" height="22" class="rounded-circle">
                                     @endif
                                     <span>{{ Auth::user()->name }} ({{ Auth::user()->level }})</span>
                                 </a>
 
                                 <div class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
                                     <a class="dropdown-item" href="{{ route('logout') }}"
-                                       onclick="event.preventDefault();
-                                                     document.getElementById('logout-form').submit();">
+                                       onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
                                         Logout
                                     </a>
 
@@ -142,7 +139,7 @@
             </div>
         </nav>
 
-        <main class="py-4">
+        <main class="py-4 flex-grow-1">
             <div class="container">
                 @if (session('success'))
                     <div class="alert alert-success">{{ session('success') }}</div>
@@ -155,6 +152,13 @@
                 @yield('content')
             </div>
         </main>
+
+        <footer class="ed-footer">
+            <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <span><strong>Kolofon</strong> — Catatan koleksi, sampul, dan dokumentasi buku.</span>
+                <span>Katalog Pustaka</span>
+            </div>
+        </footer>
     </div>
 
     <script src="{{ asset('dist/js/lightbox-plus-jquery.min.js') }}"></script>

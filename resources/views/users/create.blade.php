@@ -3,11 +3,17 @@
 @section('title', 'Tambah User')
 
 @section('content')
-    <h3 class="fw-bold mb-3">Tambah User</h3>
-    <div class="card shadow-sm"><div class="card-body">
+<div class="ed-form-container">
+    <div class="ed-page-header">
+        <h1 class="ed-page-title">Tambah User</h1>
+        <p class="ed-page-subtitle">Buat akun baru dan tentukan level aksesnya.</p>
+    </div>
+
+    <div class="ed-panel p-4">
         <form method="POST" action="{{ route('users.store') }}" novalidate>
             @csrf
             @include('users._form')
         </form>
-    </div></div>
+    </div>
+</div>
 @endsection

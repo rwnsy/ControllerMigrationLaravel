@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Buku;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 class BukuController extends Controller
 {
@@ -72,7 +71,7 @@ class BukuController extends Controller
 
         $buku = new Buku();
         $buku->judul = $request->judul;
-        $buku->buku_seo = $this->generateUniqueSlug($request->judul);
+        $buku->buku_seo = Buku::makeUniqueSlug($request->judul);
         $buku->penulis = $request->penulis;
         $buku->kategori = $request->kategori ?? 'Fiksi';
         $buku->harga = $request->harga;
@@ -107,7 +106,7 @@ class BukuController extends Controller
         );
 
         $buku->judul = $request->judul;
-        $buku->buku_seo = $this->generateUniqueSlug($request->judul, $buku->id);
+        $buku->buku_seo = Buku::makeUniqueSlug($request->judul, $buku->id);
         $buku->penulis = $request->penulis;
         $buku->kategori = $request->kategori ?? $buku->kategori ?? 'Fiksi';
         $buku->harga = $request->harga;
@@ -136,7 +135,6 @@ class BukuController extends Controller
             Storage::disk('public')->delete($buku->sampul);
         }
 
-        // Hapus berkas fisik foto galeri terkait sebelum cascade DB menghapus record (D-11 / P12 §3.1.1).
         foreach ($buku->photos as $photo) {
             if ($photo->picture && Storage::disk('public')->exists($photo->picture)) {
                 Storage::disk('public')->delete($photo->picture);
@@ -219,34 +217,6 @@ class BukuController extends Controller
             ->firstOrFail();
 
         return view('buku.detail_buku', compact('buku'));
-    }
-
-    /**
-     * Membuat slug unik dari judul buku (P12 Kode 3.20).
-     */
-    private function generateUniqueSlug($title, $ignoreId = null)
-    {
-        $baseSlug = Str::slug($title);
-
-        if (empty($baseSlug)) {
-            $baseSlug = 'buku';
-        }
-
-        $slug = $baseSlug;
-        $counter = 1;
-
-        while (
-            Buku::where('buku_seo', $slug)
-                ->when($ignoreId, function ($query, $ignoreId) {
-                    return $query->where('id', '!=', $ignoreId);
-                })
-                ->exists()
-        ) {
-            $slug = "{$baseSlug}-{$counter}";
-            $counter++;
-        }
-
-        return $slug;
     }
 
     private function aturanValidasi()

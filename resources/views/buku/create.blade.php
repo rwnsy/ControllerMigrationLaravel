@@ -3,11 +3,17 @@
 @section('title', 'Tambah Buku')
 
 @section('content')
-    <h3 class="fw-bold mb-3">Tambah Buku</h3>
-    <div class="card shadow-sm"><div class="card-body">
+<div class="ed-form-container">
+    <div class="ed-page-header">
+        <h1 class="ed-page-title">Tambah Buku</h1>
+        <p class="ed-page-subtitle">Catat judul baru ke dalam daftar koleksi buku.</p>
+    </div>
+
+    <div class="ed-panel p-4">
         <form method="POST" action="{{ route('buku.store') }}" enctype="multipart/form-data" novalidate>
             @csrf
             @include('buku._form')
         </form>
-    </div></div>
+    </div>
+</div>
 @endsection

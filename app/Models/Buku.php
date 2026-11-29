@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class Buku extends Model
@@ -56,6 +57,21 @@ class Buku extends Model
         }
 
         return $slug;
+    }
+
+    /**
+     * Mengembalikan URL publik foto sampul apabila berkasnya tersedia di storage.
+     */
+    public function getSampulUrlAttribute(): ?string
+    {
+        if (!$this->sampul) {
+            return null;
+        }
+
+        $exists = Storage::disk('public')->exists($this->sampul)
+            || file_exists(public_path('storage/' . $this->sampul));
+
+        return $exists ? asset('storage/' . $this->sampul) : null;
     }
 
     public function photos()

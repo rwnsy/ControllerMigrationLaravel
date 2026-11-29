@@ -3,12 +3,18 @@
 @section('title', 'Edit User')
 
 @section('content')
-    <h3 class="fw-bold mb-3">Edit User</h3>
-    <div class="card shadow-sm"><div class="card-body">
+<div class="ed-form-container">
+    <div class="ed-page-header">
+        <h1 class="ed-page-title">Edit User</h1>
+        <p class="ed-page-subtitle">Perbarui informasi akun atau level akses pengguna.</p>
+    </div>
+
+    <div class="ed-panel p-4">
         <form method="POST" action="{{ route('users.update', $user->id) }}" novalidate>
             @csrf
             @method('PUT')
             @include('users._form')
         </form>
-    </div></div>
+    </div>
+</div>
 @endsection

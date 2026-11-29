@@ -3,10 +3,13 @@
 @section('title', 'Unggah Foto Galeri')
 
 @section('content')
-<h3 class="fw-bold mb-3">Unggah Foto Galeri</h3>
+<div class="ed-form-container">
+    <div class="ed-page-header">
+        <h1 class="ed-page-title">Unggah Foto Galeri</h1>
+        <p class="ed-page-subtitle">Tambahkan foto dokumentasi untuk buku yang dipilih.</p>
+    </div>
 
-<div class="card shadow-sm">
-    <div class="card-body">
+    <div class="ed-panel p-4">
         @if ($errors->any())
             <div class="alert alert-danger">
                 <ul class="mb-0">
@@ -54,7 +57,7 @@
                 @enderror
             </div>
 
-            <div class="mb-3">
+            <div class="mb-4">
                 <label for="picture" class="form-label">File Gambar</label>
                 <input type="file" name="picture" id="picture"
                        class="form-control @error('picture') is-invalid @enderror"
@@ -65,8 +68,10 @@
                 @enderror
             </div>
 
-            <button type="submit" class="btn btn-primary">Unggah ke Galeri</button>
-            <a href="{{ route('gallery.index') }}" class="btn btn-secondary">Batal</a>
+            <div class="d-flex gap-2 pt-2 border-top">
+                <button type="submit" class="btn btn-primary">Unggah ke Galeri</button>
+                <a href="{{ route('gallery.index') }}" class="btn btn-secondary">Batal</a>
+            </div>
         </form>
     </div>
 </div>
