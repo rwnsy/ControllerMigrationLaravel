@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Jobs\KirimEmailSelamatDatangJob;
 use App\Mail\LoginBaruMail;
 use App\Mail\SelamatDatangMail;
 use App\Models\User;
@@ -192,7 +193,7 @@ class Bab13GoogleSsoEmailQueueTest extends TestCase
 
         $this->get('/auth/google/callback')->assertRedirect(route('home'));
 
-        Mail::assertQueued(SelamatDatangMail::class, function (SelamatDatangMail $mail) {
+        Mail::assertSent(SelamatDatangMail::class, function (SelamatDatangMail $mail) {
             $mail->build();
             $rendered = (string) app(\Illuminate\Mail\Markdown::class)->render(
                 'emails.selamat_datang',
@@ -228,6 +229,7 @@ class Bab13GoogleSsoEmailQueueTest extends TestCase
 
         $this->get('/auth/google/callback')->assertRedirect(route('home'));
 
+        Mail::assertNotSent(SelamatDatangMail::class);
         Mail::assertNotQueued(SelamatDatangMail::class);
         Mail::assertQueued(LoginBaruMail::class, 1);
     }
@@ -358,11 +360,15 @@ class Bab13GoogleSsoEmailQueueTest extends TestCase
 
         $jobsCountBeforeWorker = DB::table('jobs')->count();
         // Harus ada 4 job di tabel jobs:
-        // - SelamatDatangMail
+        // - KirimEmailSelamatDatangJob
         // - UserBaruNotification (channel: mail)
         // - UserBaruNotification (channel: database)
         // - LoginBaruMail
         $this->assertGreaterThanOrEqual(3, $jobsCountBeforeWorker);
+        $this->assertTrue(
+            DB::table('jobs')->where('payload', 'like', '%KirimEmailSelamatDatangJob%')->exists(),
+            'KirimEmailSelamatDatangJob harus tersimpan di tabel jobs'
+        );
         // Sebelum worker jalan, notifikasi database admin belum tertulis karena UserBaruNotification implements ShouldQueue
         $this->assertSame(0, $admin->unreadNotifications()->count());
 

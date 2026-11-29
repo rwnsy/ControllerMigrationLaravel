@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\KirimEmailSelamatDatangJob;
 use App\Mail\LoginBaruMail;
-use App\Mail\SelamatDatangMail;
 use App\Models\User;
 use App\Notifications\UserBaruNotification;
 use Exception;
@@ -112,10 +112,10 @@ class GoogleController extends Controller
         }
 
         // Jika pengguna baru pertama kali mendaftar via Google:
-        // 1. Kirim email selamat datang (Markdown Mailable via Queue)
+        // 1. Dispatch KirimEmailSelamatDatangJob ke Queue untuk mengirim SelamatDatangMail
         // 2. Kirim notifikasi (mail + database via Queue) kepada seluruh akun admin
         if ($isNewUser) {
-            Mail::to($user->email)->queue(new SelamatDatangMail($user));
+            KirimEmailSelamatDatangJob::dispatch($user);
 
             $admins = User::where('level', 'admin')->get();
             if ($admins->isNotEmpty()) {
