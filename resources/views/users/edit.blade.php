@@ -6,7 +6,7 @@
 <div class="ed-form-container">
     <div class="ed-page-header">
         <h1 class="ed-page-title">Edit User</h1>
-        <p class="ed-page-subtitle">Perbarui informasi akun atau level akses pengguna.</p>
+        <p class="ed-page-subtitle">{{ $user->name }} ({{ $user->email }})</p>
     </div>
 
     <div class="ed-panel p-4">

@@ -6,22 +6,22 @@
 <div class="ed-page-header d-flex justify-content-between align-items-end flex-wrap gap-3">
     <div>
         <h1 class="ed-page-title">Pencarian Buku</h1>
-        <p class="ed-page-subtitle">Cari buku berdasarkan judul atau nama penulis.</p>
+        @if ($kata_kunci)
+            <p class="ed-page-subtitle">Kata kunci: &ldquo;{{ $kata_kunci }}&rdquo;</p>
+        @endif
     </div>
     <a href="{{ route('buku.index') }}" class="btn btn-outline-secondary">&larr; Daftar Buku</a>
 </div>
 
-<div class="ed-panel p-3 mb-4">
-    <form action="{{ route('buku.search') }}" method="GET" class="row g-2 align-items-center">
-        <div class="col-md-8">
-            <input type="text" class="form-control" name="cari" placeholder="Cari judul atau penulis buku" value="{{ $kata_kunci }}">
-        </div>
-        <div class="col-md-4 d-flex gap-2">
-            <button type="submit" class="btn btn-primary">Cari</button>
-            <a href="{{ route('buku.index') }}" class="btn btn-outline-secondary">Reset</a>
-        </div>
-    </form>
-</div>
+<form action="{{ route('buku.search') }}" method="GET" class="row g-2 align-items-center mb-4">
+    <div class="col-md-8">
+        <input type="text" class="form-control" name="cari" placeholder="Cari judul atau penulis buku" value="{{ $kata_kunci }}">
+    </div>
+    <div class="col-md-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Cari</button>
+        <a href="{{ route('buku.index') }}" class="btn btn-outline-secondary">Reset</a>
+    </div>
+</form>
 
 <div class="ed-panel overflow-hidden">
     <div class="table-responsive">
@@ -41,8 +41,8 @@
                         <td class="text-muted">{{ $no + $loop->iteration }}</td>
                         <td class="fw-semibold">{{ $buku->judul }}</td>
                         <td>{{ $buku->penulis }}</td>
-                        <td class="ed-book-price">{{ 'Rp ' . number_format($buku->harga, 0, ',', '.') }}</td>
-                        <td>{{ $buku->tgl_terbit->format('d-m-Y') }}</td>
+                        <td class="ed-book-price text-nowrap">{{ 'Rp ' . number_format($buku->harga, 0, ',', '.') }}</td>
+                        <td class="text-nowrap">{{ $buku->tgl_terbit->format('d-m-Y') }}</td>
                     </tr>
                 @empty
                     <tr>

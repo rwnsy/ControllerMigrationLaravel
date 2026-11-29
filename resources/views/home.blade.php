@@ -7,7 +7,7 @@
         <div>
             <h1 class="ed-page-title">Dashboard</h1>
             <p class="ed-page-subtitle">
-                Masuk sebagai <strong>{{ auth()->user()->name }}</strong>
+                {{ auth()->user()->name }}
                 <span class="ed-badge {{ auth()->user()->level === 'admin' ? 'ed-badge-admin' : 'ed-badge-user' }} ms-1">{{ auth()->user()->level }}</span>
             </p>
         </div>
@@ -92,7 +92,7 @@
         </div>
     @endif
 
-    {{-- Koleksi Buku pada Dashboard (P11 §3.2.3) --}}
+    {{-- Koleksi Buku Terbaru pada Dashboard (P11 §3.2.3) --}}
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h2 class="ed-serif fw-bold h5 mb-0">Koleksi Buku</h2>
         <a href="{{ route('buku.list') }}" class="small">Lihat semua di Katalog &rarr;</a>
@@ -106,7 +106,15 @@
                         @if ($buku->sampul_url)
                             <img src="{{ $buku->sampul_url }}" alt="{{ $buku->judul }}">
                         @else
-                            <span class="ed-cover-empty">Tidak ada sampul</span>
+                            <div class="ed-typographic-cover">
+                                <div class="ed-typographic-cover-inner">
+                                    <div>
+                                        <div class="ed-typographic-title">{{ $buku->judul }}</div>
+                                        <div class="ed-typographic-author">{{ $buku->penulis }}</div>
+                                    </div>
+                                    <span class="ed-typographic-note">Tidak ada sampul</span>
+                                </div>
+                            </div>
                         @endif
                     </div>
                     <div class="card-body d-flex flex-column p-3">

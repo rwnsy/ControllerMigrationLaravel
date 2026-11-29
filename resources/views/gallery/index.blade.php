@@ -6,7 +6,6 @@
 <div class="ed-page-header d-flex justify-content-between align-items-end flex-wrap gap-3">
     <div>
         <h1 class="ed-page-title">Gallery Foto Buku</h1>
-        <p class="ed-page-subtitle">Dokumentasi foto fisik dan halaman buku.</p>
     </div>
     @if (auth()->user()->level === 'admin')
         <a href="{{ route('gallery.create') }}" class="btn btn-primary">+ Tambah Foto</a>
@@ -15,7 +14,7 @@
 
 <div class="row g-3">
     @forelse ($galleries as $gallery)
-        <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+        <div class="col-6 col-md-4 col-lg-3">
             <div class="ed-book-card">
                 <a href="{{ asset('storage/' . $gallery->picture) }}"
                    data-lightbox="gallery"
@@ -24,8 +23,8 @@
                          class="ed-gallery-thumb"
                          alt="{{ $gallery->title }}">
                 </a>
-                <div class="card-body p-2 d-flex flex-column flex-grow-1">
-                    <h2 class="h6 fw-semibold mb-1 text-dark" style="font-size: 0.9rem;">{{ $gallery->title }}</h2>
+                <div class="card-body p-3 d-flex flex-column flex-grow-1">
+                    <h2 class="h6 fw-semibold mb-1 text-dark" style="font-size: 0.92rem;">{{ $gallery->title }}</h2>
                     <small class="text-muted d-block mb-1">{{ $gallery->buku->judul ?? '-' }}</small>
                     @if ($gallery->description)
                         <p class="small text-secondary mb-2">{{ $gallery->description }}</p>

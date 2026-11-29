@@ -53,8 +53,17 @@ Menambahkan satu stylesheet ringan berbasis CSS Custom Properties (`public/css/e
    Menyatukan logika pemeriksaan keberadaan file sampul (`Storage::disk('public')->exists(...) || file_exists(...)`) ke satu accessor `$buku->sampul_url`, sehingga menghapus **5 blok `@php ... @endphp` duplikat** di 4 file Blade (`home.blade.php`, `buku/index.blade.php`, `buku/list_buku.blade.php`, `buku/detail_buku.blade.php`).
 2. **`app/Http/Controllers/BukuController.php` & `database/seeders/BukuSeeder.php` — Deduplikasi Pembuatan Slug:**
    Menghapus method privat `generateUniqueSlug()` di `BukuController` dan loop slug manual di `BukuSeeder` (~35 baris kode duplikat), karena `Buku::makeUniqueSlug()` dan hook `Buku::booted()` sudah menangani pembuatan slug unik secara terpusat.
-3. **`app/Http/Controllers/HomeController.php` — Statistik Nyata & `withCount('photos')`:**
-   Menyediakan angka ringkasan nyata dari database untuk dashboard dan menghindari query N+1 pada perhitungan foto per buku.
+3. **`app/Http/Controllers/HomeController.php` — Query `COUNT()` SQL & Pembatasan Koleksi Dashboard:**
+   Mengganti pemuatan seluruh tabel buku ke memori PHP dengan query `COUNT()` langsung di database dan membatasi tampilan koleksi terbaru di dashboard menjadi 8 buku (`latest('id')->take(8)->get()`).
+4. **Penghapusan `app/Http/Controllers/DashboardController.php`:**
+   Menghapus wrapper kosong `DashboardController` yang hanya mewarisi `HomeController`, dan mengarahkan route `POST /notifikasi/baca-semua` langsung ke `[HomeController::class, 'bacaSemua']`.
+5. **Deduplikasi Form Galeri (`resources/views/gallery/_form.blade.php`):**
+   Menyatukan field form `gallery/create.blade.php` dan `gallery/edit.blade.php` ke satu partial `_form.blade.php` (konsisten dengan `buku/_form.blade.php` dan `users/_form.blade.php`).
+6. **Penyempurnaan UX Katalog & Pengelolaan Buku (Iterasi Critical Review):**
+   - Menjadikan **`Tampilan Tabel`** sebagai tab default pada `/buku` untuk efisiensi pengelolaan CRUD, dilengkapi `text-nowrap` pada kolom harga, tanggal, dan aksi.
+   - Merancang **Sampul Tipografis** (`.ed-typographic-cover`) untuk buku tanpa berkas gambar sampul pada tampilan kartu dan detail buku.
+   - Menghapus subjudul deklaratif bergaya AI serta wrapper kartu berlebih (`.ed-panel`) pada bar pencarian/filter di `/buku`, `/list-buku`, dan `/buku/search`.
+   - Memperbarui `database/seeders/BukuSeeder.php` dengan 20 judul buku Indonesia nyata (`Fiksi` & `Nonfiksi`) menggantikan teks Latin *lorem ipsum*.
 
 ---
 
@@ -69,5 +78,4 @@ Menambahkan satu stylesheet ringan berbasis CSS Custom Properties (`public/css/e
 1. **Suite Pengujian Otomatis (`php artisan test`):**
    - **101 passed, 0 failed** (`AksesTest`, `AuthTest`, `Bab13GoogleSsoEmailQueueTest`, `BukuTest`, `GalleryTest`, `SampulKategoriTest`, `SeoDetailBukuTest`, `ExampleTest`).
 2. **Pengujian Visual & Responsif di Browser (`http://127.0.0.1:8000`):**
-   - Diverifikasi langsung melalui browser pada viewport desktop (`1280×800`) dan tablet (`862×790`) mencakup halaman `/`, `/login`, `/home`, `/buku` (tab Card & tab Tabel), `/list-buku`, `/detail-buku/{slug}`, `/gallery`, dan `/users`.
-   - Tiga temuan visual pada iterasi pertama (wrapping navbar pada lebar 862px, panah ganda `::picker-icon` pada `<select class="form-select">`, dan latar tabel metadata pada halaman Detail Buku) telah diperbaiki dan diverifikasi ulang di browser.
+   - Diverifikasi langsung melalui browser pada viewport desktop (`1280×800`), tablet (`862×790`), dan mobile (`375×800`) mencakup halaman `/`, `/login`, `/home`, `/buku` (tab Tabel default & tab Card), `/list-buku`, `/detail-buku/{slug}`, `/gallery`, dan `/users`.

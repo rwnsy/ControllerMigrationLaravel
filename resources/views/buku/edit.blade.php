@@ -6,7 +6,7 @@
 <div class="ed-form-container">
     <div class="ed-page-header">
         <h1 class="ed-page-title">Edit Buku</h1>
-        <p class="ed-page-subtitle">Perbarui informasi terbitan atau ganti foto sampul.</p>
+        <p class="ed-page-subtitle">{{ $buku->judul }}</p>
     </div>
 
     <div class="ed-panel p-4">

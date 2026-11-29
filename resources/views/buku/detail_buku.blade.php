@@ -22,7 +22,15 @@
                         <img src="{{ $buku->sampul_url }}" alt="{{ $buku->judul }}">
                     </a>
                 @else
-                    <span class="ed-cover-empty">Tidak ada sampul</span>
+                    <div class="ed-typographic-cover">
+                        <div class="ed-typographic-cover-inner">
+                            <div>
+                                <div class="ed-typographic-title">{{ $buku->judul }}</div>
+                                <div class="ed-typographic-author">{{ $buku->penulis }}</div>
+                            </div>
+                            <span class="ed-typographic-note">Tidak ada sampul</span>
+                        </div>
+                    </div>
                 @endif
             </div>
         </div>
@@ -65,7 +73,7 @@
 
 <div class="row g-3">
     @forelse ($buku->photos as $photo)
-        <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+        <div class="col-6 col-sm-4 col-md-3">
             <div class="ed-book-card">
                 <a href="{{ asset('storage/' . $photo->picture) }}"
                    data-lightbox="galeri-buku"

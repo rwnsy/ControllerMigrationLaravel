@@ -3,11 +3,8 @@
 @section('title', 'Manajemen User')
 
 @section('content')
-    <div class="ed-page-header d-flex justify-content-between align-items-end flex-wrap gap-3">
-        <div>
-            <h1 class="ed-page-title">Manajemen User</h1>
-            <p class="ed-page-subtitle">Daftar akun pengelola dan hak aksesnya.</p>
-        </div>
+    <div class="ed-page-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <h1 class="ed-page-title mb-0">Manajemen User</h1>
         <a href="{{ route('users.create') }}" class="btn btn-primary">+ Tambah User</a>
     </div>
 

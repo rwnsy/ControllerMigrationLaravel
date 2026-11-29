@@ -5,7 +5,6 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\BukuController;
 use App\Http\Controllers\HomeController;
-use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\GoogleController;
@@ -55,6 +54,6 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware(['admin'])->group(function () {
         Route::resource('users', UserController::class)->except(['show']);
         Route::resource('gallery', GalleryController::class)->except(['index', 'show']);
-        Route::post('/notifikasi/baca-semua', [DashboardController::class, 'bacaSemua'])->name('notifikasi.baca-semua');
+        Route::post('/notifikasi/baca-semua', [HomeController::class, 'bacaSemua'])->name('notifikasi.baca-semua');
     });
 });

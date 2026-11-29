@@ -22,7 +22,7 @@
                     @endauth
                 </div>
             </div>
-            <div class="col-lg-4 border-start-lg ps-lg-4">
+            <div class="col-lg-4 ed-welcome-aside">
                 <div class="small text-secondary">
                     <div class="mb-2"><strong class="text-dark d-block">Katalog Terbuka</strong>Telusuri buku berdasarkan judul, penulis, atau kategori Fiksi dan Nonfiksi.</div>
                     <div class="mb-2"><strong class="text-dark d-block">Dokumentasi Fisik</strong>Setiap judul memiliki halaman detail berbasis slug beserta galeri foto buku.</div>

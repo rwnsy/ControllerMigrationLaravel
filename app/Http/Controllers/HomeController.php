@@ -14,7 +14,7 @@ class HomeController extends Controller
     }
 
     /**
-     * Menampilkan ringkasan nyata dan koleksi buku pada dashboard (P11 & BAB XIII).
+     * Menampilkan ringkasan statistik via query SQL agregat dan 8 buku terbaru pada dashboard.
      *
      * @return \Illuminate\Contracts\Support\Renderable
      */
@@ -22,12 +22,12 @@ class HomeController extends Controller
     {
         $bukus = Buku::withCount(['photos' => function ($query) {
             $query->whereNotNull('picture')->where('picture', '!=', '');
-        }])->latest()->get();
+        }])->latest('id')->take(8)->get();
 
         $ringkasan = [
-            'total_buku' => $bukus->count(),
-            'total_fiksi' => $bukus->where('kategori', 'Fiksi')->count(),
-            'total_nonfiksi' => $bukus->where('kategori', 'Nonfiksi')->count(),
+            'total_buku' => Buku::count(),
+            'total_fiksi' => Buku::where('kategori', 'Fiksi')->count(),
+            'total_nonfiksi' => Buku::where('kategori', 'Nonfiksi')->count(),
             'total_foto' => Post::whereNotNull('picture')->where('picture', '!=', '')->count(),
         ];
 
