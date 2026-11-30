@@ -21,6 +21,10 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'level',
+        'google_id',
+        'avatar',
+        'email_verified_at',
     ];
 
     /**
@@ -41,4 +45,17 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
     ];
+
+    /**
+     * Memanfaatkan kolom level yang sudah ada pada proyek sebagai representasi role.
+     */
+    public function getRoleAttribute(): string
+    {
+        return (string) ($this->level ?? 'user');
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->level === 'admin';
+    }
 }
